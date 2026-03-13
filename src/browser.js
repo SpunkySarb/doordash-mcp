@@ -1,6 +1,7 @@
 const { chromium } = require("playwright");
 const { execSync } = require("child_process");
 const path = require("path");
+const fs = require("fs");
 const os = require("os");
 
 const USER_DATA_DIR = path.join(__dirname, "..", "browser-data");
@@ -14,7 +15,6 @@ function ensureDisplay() {
   if (os.platform() === "darwin") return;
   if (process.env.DISPLAY) return;
 
-  // Linux without display — start our own Xvfb (no auth)
   const displayNum = 50 + Math.floor(Math.random() * 49);
   const display = `:${displayNum}`;
 
@@ -30,10 +30,45 @@ function ensureDisplay() {
   } catch {}
 }
 
+// Kill any stale Chromium processes using our profile and clean lock files
+function cleanStaleLocks() {
+  const lockFile = path.join(USER_DATA_DIR, "SingletonLock");
+  const socketFile = path.join(USER_DATA_DIR, "SingletonSocket");
+  const cookieLock = path.join(USER_DATA_DIR, "SingletonCookie");
+
+  // Try to kill any orphaned Chromium processes using our data dir
+  try {
+    const cmd = os.platform() === "darwin"
+      ? `ps aux | grep '[c]hrome.*${USER_DATA_DIR}' | awk '{print $2}'`
+      : `ps aux | grep '[c]hrome.*${USER_DATA_DIR}' | awk '{print $2}'`;
+    const pids = execSync(cmd, { encoding: "utf-8" }).trim().split("\n").filter(Boolean);
+    for (const pid of pids) {
+      try { process.kill(parseInt(pid), "SIGKILL"); } catch {}
+    }
+  } catch {}
+
+  // Remove stale lock files
+  for (const f of [lockFile, socketFile, cookieLock]) {
+    try { fs.unlinkSync(f); } catch {}
+  }
+}
+
 async function getBrowser() {
-  if (browserContext) return browserContext;
+  if (browserContext) {
+    // Verify the browser is still alive
+    try {
+      await activePage.evaluate(() => true);
+      return browserContext;
+    } catch {
+      // Browser died — clean up and relaunch
+      browserContext = null;
+      activePage = null;
+      isOnDoordash = false;
+    }
+  }
 
   ensureDisplay();
+  cleanStaleLocks();
 
   const hasDisplay = os.platform() === "darwin" || !!process.env.DISPLAY;
 
