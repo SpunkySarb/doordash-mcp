@@ -111,20 +111,17 @@ server.tool(
       id: list.id,
       name: list.name,
       items: (list.items || []).map((item) => {
-        const badges = (item.badges || []).filter((b) => b.text).map((b) => b.text);
-        const deal = item.strikethroughPrice && item.strikethroughPrice > 0
-          ? { originalPrice: `$${(item.strikethroughPrice / 100).toFixed(2)}` }
+        const deal = item.displayStrikethroughPrice
+          ? { originalPrice: item.displayStrikethroughPrice }
           : undefined;
 
         return {
           id: item.id,
           name: item.name,
           description: item.description,
-          price: item.price,
-          priceDisplay: item.displayPrice || (item.price ? `$${(item.price / 100).toFixed(2)}` : null),
+          priceDisplay: item.displayPrice || null,
           deal,
-          badges: badges.length > 0 ? badges : undefined,
-          tags: (item.itemTagsList || []).map((t) => t.localizedName),
+          tags: (item.dietaryTagsList || []).map((t) => t.type),
         };
       }),
     }));

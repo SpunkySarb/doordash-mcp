@@ -52,10 +52,9 @@ const STORE_PAGE_FEED = `query storepageFeed($storeId: ID!, $menuId: ID, $fulfil
     itemLists {
       id name description
       items {
-        id name description price imageUrl
-        displayPrice strikethroughPrice nextCursor
-        itemTagsList { tagType localizedName }
-        badges { text type isDashpass placement backgroundColor }
+        id name description imageUrl
+        displayPrice displayStrikethroughPrice nextCursor
+        dietaryTagsList { type }
       }
     }
   }
