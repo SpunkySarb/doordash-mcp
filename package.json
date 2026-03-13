@@ -1,0 +1,19 @@
+{
+  "name": "doordash-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for DoorDash — search restaurants, browse menus, manage cart via AI agents",
+  "main": "mcp-server.js",
+  "scripts": {
+    "start": "node mcp-server.js",
+    "login": "node login.js",
+    "spy": "node spy.js",
+    "test": "node test.js"
+  },
+  "keywords": ["mcp", "doordash", "ai", "food-delivery", "claude"],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "playwright": "^1.58.2",
+    "zod": "^4.3.6"
+  }
+}
